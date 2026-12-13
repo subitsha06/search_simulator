@@ -1,5 +1,5 @@
 # HYDRASEEK P0
-Run `python -m pip install -r requirements.txt`, `python validate.py`, then `python -m streamlit run app.py` from this directory.
+
 Simulator: drag vessels or edit coordinates in Deploy; choose algorithms in Algorithms; Run simulation computes selected model. Play/Pause/Reset and scrubber replay in the same map. Edit deployment clears replay. Results and Compare are separate tabs. Coverage overlay is final estimated coverage, not live accumulation. Replay is time-resampled for display. Coverage grid limited to 5 million cells. Physical and sensor widths are assumptions. Circular fillets may be infeasible at narrow lane spacing; no automatic fallback. Collision checks are warnings only. Lake and search boundary coincide in P0. No actual hardware or hydrodynamics validation.
 
 ## P0.1 changes
