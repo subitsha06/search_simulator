@@ -60,7 +60,7 @@ with main:
                     scan_speed=st.number_input('Search speed (m/s)',.1,10.,5.,.1,help='Sensor detection and tracking tests.')   
                     radius=st.number_input('Turn radius (m)',.1,100.,.5,.1,help='Measure turning circles at different speeds.')
                     pivot_enabled=st.checkbox('Assume pivot capability',True,help='Verify independent reverse thrust and pivot drift.')
-                    transit_speed=st.number_input('Transit speed (m/s)',.1,10.,5.,help='Measure steady straight-line speed.')
+                    transit_speed=st.number_input('Transit speed (m/s)',.1,10.,1.,help='Measure steady straight-line speed.')
                     acceleration=st.number_input('Acceleration (m/s²)',.05,5.,.4,help='Fit slope of measured speed versus time.')
                     braking=st.number_input('Deceleration (m/s²)',.05,5.,.4,help='Measure controlled stopping; enter positive magnitude.')
                     lateral=st.number_input('Lateral acceleration (m/s²)',.05,5.,.4,help='Derive v²/R from stable turning trials.')
@@ -170,7 +170,7 @@ if st.session_state.get('run_key')!=key:
     st.session_state.pop('evaluation',None); st.session_state.pop('comparison',None)
 if execute and not error:
     with st.spinner('Evaluating selected mission…'):
-        st.session_state.evaluation=evaluate(view); st.session_state.run_key=key
+        st.session_state.evaluation=evaluate(view); st.session_state.run_key=key; st.session_state.run_id=st.session_state.get('run_id',0)+1
 active,rows,issues,minimum,summary,estimates=st.session_state.get('evaluation',([],[],[],None,{},{}))
 # Motion preview uses actual fillet geometry, without expensive time sampling.
 preview=[]; preview_errors=[]
@@ -193,7 +193,7 @@ with main:
             if h is None:
                 d=np.diff(t[1],axis=0); h=np.r_[np.arctan2(d[:,1],d[:,0]),np.arctan2(d[-1,1],d[-1,0])]
             payload.append(dict(t=t[0].tolist(),p=t[1].tolist(),h=h.tolist(),v=t[3].tolist() if t[3] is not None else None,scan=t[4].tolist(),turn=t[5].tolist()))
-        map_component(width=width,height=height,positions=[p.tolist() for p in starts],regions=[p.tolist() for p in regions],paths=[p.tolist() for p in routes],masks=[m.tolist() for m in masks],preview=preview,tracks=payload,physical=physical,sensor=sensor,cell=cell,axis=axis,spacing=spacing,lane_details=lane_details,mode=view,partition=partition_method,radius=radius,locked=bool(active),mission_key=key,key='mission_map',default=None)
+        map_component(width=width,height=height,positions=[p.tolist() for p in starts],regions=[p.tolist() for p in regions],paths=[p.tolist() for p in routes],masks=[m.tolist() for m in masks],preview=preview,tracks=payload,physical=physical,sensor=sensor,cell=cell,axis=axis,spacing=spacing,lane_details=lane_details,mode=view,partition=partition_method,radius=radius,locked=bool(active),mission_key=key,autoplay=st.session_state.get('run_id',0) if active else 0,key='mission_map',default=None)
         if active and st.button('Edit deployment / clear replay'):
             st.session_state.pop('evaluation',None); st.rerun()
         if preview_errors: st.warning(' · '.join(preview_errors))
